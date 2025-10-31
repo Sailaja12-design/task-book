@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book Finder App</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+    }
+
+    .search-box {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    input {
+      width: 60%;
+      padding: 10px;
+      font-size: 18px;
+    }
+
+    button {
+      padding: 10px 15px;
+      font-size: 18px;
+      cursor: pointer;
+      margin-left: 10px;
+    }
+
+    .results {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 20px;
+    }
+
+    .book {
+      background: white;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
+      text-align: center;
+    }
+
+    .book img {
+      width: 120px;
+      height: 180px;
+      object-fit: cover;
+    }
+
+  </style>
+</head>
+
+<body>
+  <h1>📚 Book Finder App</h1>
+
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="Search books by title..." />
+    <button onclick="searchBooks()">Search</button>
+  </div>
+
+  <div class="results" id="results"></div>
+
+  <script>
+    async function searchBooks() {
+      const query = document.getElementById("searchInput").value;
+      const resultsDiv = document.getElementById("results");
+      resultsDiv.innerHTML = "Searching...";
+
+      const url = `https://openlibrary.org/search.json?title=${query}`;
+
+      const response = await fetch(url);
+      const data = await response.json();
+
+      resultsDiv.innerHTML = "";
+
+      if (data.docs.length === 0) {
+        resultsDiv.innerHTML = "<p>No results found</p>";
+        return;
+      }
+
+      data.docs.slice(0, 20).forEach(book => {
+        const coverId = book.cover_i;
+        const coverImg = coverId
+          ? `https://covers.openlibrary.org/b/id/${coverId}-M.jpg`
+          : "https://via.placeholder.com/120x180?text=No+Cover";
+
+        const bookDiv = document.createElement("div");
+        bookDiv.className = "book";
+
+        bookDiv.innerHTML = `
+          <img src="${coverImg}" />
+          <h3>${book.title}</h3>
+          <p><strong>Author:</strong> ${book.author_name ? book.author_name[0] : "Unknown"}</p>
+          <p><strong>Year:</strong> ${book.first_publish_year || "N/A"}</p>
+        `;
+
+        resultsDiv.appendChild(bookDiv);
+      });
+    }
+  </script>
+</body>
+</html>
